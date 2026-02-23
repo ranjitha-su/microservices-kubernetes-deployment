@@ -1,0 +1,669 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: adservice-deployment
+  namespace: microservices
+  labels:
+    project: ms-kubernetes
+spec:
+  selector:
+    matchLabels:
+      app: adservice
+  replicas: 2 # tells deployment to run 2 pods matching the template
+  template:
+    metadata:
+      labels:
+        app: adservice
+    spec:
+      containers:
+        - name: adservice
+          image: gcr.io/google-samples/microservices-demo/adservice:v0.8.0
+          ports:
+            - containerPort: 9555
+          env:
+            - name: PORT
+              value: "9555"
+          livenessProbe:
+            grpc:
+              port: 9555
+            periodSeconds: 5
+          readinessProbe:
+            grpc:
+              port: 9555
+            periodSeconds: 5
+          resources:
+            requests:
+              cpu: 200m
+              memory: 180Mi
+            limits:
+              cpu: 300m
+              memory: 300Mi
+
+---
+
+apiVersion: v1
+kind: Service
+metadata:
+  name: adservice
+spec:
+  selector:
+    app: adservice
+  ports:
+    - protocol: TCP
+      port: 5000
+      targetPort: 9555
+
+---
+
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: cartservice-deployment
+  namespace: microservices
+  labels:
+    project: ms-kubernetes
+spec:
+  selector:
+    matchLabels:
+      app: cartservice
+  replicas: 2 # tells deployment to run 2 pods matching the template
+  template:
+    metadata:
+      labels:
+        app: cartservice
+    spec:
+      containers:
+        - name: cartservice
+          image: gcr.io/google-samples/microservices-demo/cartservice:v0.8.0
+          ports:
+            - containerPort: 7070
+          env:
+            - name: PORT
+              value: "7070"
+            - name: REDIS_ADDR
+              value: "rediscacheservice:6379"
+          livenessProbe:
+            grpc:
+              port: 7070
+            periodSeconds: 5
+          readinessProbe:
+            grpc:
+              port: 7070
+            periodSeconds: 5
+          resources:
+            requests:
+              cpu: 100m
+              memory: 64Mi
+            limits:
+              cpu: 200m
+              memory: 128Mi
+
+---
+
+apiVersion: v1
+kind: Service
+metadata:
+  name: cartservice
+spec:
+  selector:
+    app: cartservice
+  ports:
+    - protocol: TCP
+      port: 5001
+      targetPort: 7070
+
+---
+
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: checkoutservice-deployment
+  namespace: microservices
+  labels:
+    project: ms-kubernetes
+spec:
+  selector:
+    matchLabels:
+      app: checkoutservice
+  replicas: 2 # tells deployment to run 2 pods matching the template
+  template:
+    metadata:
+      labels:
+        app: checkoutservice
+    spec:
+      containers:
+        - name: checkoutservice
+          image: gcr.io/google-samples/microservices-demo/checkoutservice:v0.8.0
+          ports:
+            - containerPort: 5050
+          env:
+            - name: PORT
+              value: "5050"
+            - name: PRODUCT_CATALOG_SERVICE_ADDR
+              value: "productcatalogservice:5007"
+            - name: CART_SERVICE_ADDR
+              value: "cartservice:5001"
+            - name: SHIPPING_SERVICE_ADDR
+              value: "shippingservice:5009"
+            - name: CURRENCY_SERVICE_ADDR
+              value: "currencyservice:5003"
+            - name: PAYMENT_SERVICE_ADDR
+              value: "paymentservice:5006"
+            - name: EMAIL_SERVICE_ADDR
+              value: "emailservice:5004"
+          livenessProbe:
+            grpc:
+              port: 5050
+            periodSeconds: 5
+          readinessProbe:
+            grpc:
+              port: 5050
+            periodSeconds: 5
+          resources:
+            requests:
+              cpu: 100m
+              memory: 64Mi
+            limits:
+              cpu: 200m
+              memory: 128Mi
+
+
+---
+
+apiVersion: v1
+kind: Service
+metadata:
+  name: checkoutservice
+spec:
+  selector:
+    app: checkoutservice
+  ports:
+    - protocol: TCP
+      port: 5002
+      targetPort: 5050
+
+---
+
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: currencyservice-deployment
+  namespace: microservices
+  labels:
+    project: ms-kubernetes
+spec:
+  selector:
+    matchLabels:
+      app: currencyservice
+  replicas: 2 # tells deployment to run 2 pods matching the template
+  template:
+    metadata:
+      labels:
+        app: currencyservice
+    spec:
+      containers:
+        - name: currencyservice
+          image: gcr.io/google-samples/microservices-demo/currencyservice:v0.8.0
+          ports:
+            - containerPort: 7000
+          env:
+            - name: PORT
+              value: "7000"
+            - name: DISABLE_PROFILER
+              value: "1"
+          livenessProbe:
+            grpc:
+              port: 7000
+            periodSeconds: 5
+          readinessProbe:
+            grpc:
+              port: 7000
+            periodSeconds: 5
+          resources:
+            requests:
+              cpu: 100m
+              memory: 64Mi
+            limits:
+              cpu: 200m
+              memory: 128Mi
+
+---
+
+apiVersion: v1
+kind: Service
+metadata:
+  name: currencyservice
+spec:
+  selector:
+    app: currencyservice
+  ports:
+    - protocol: TCP
+      port: 5003
+      targetPort: 7000
+
+---
+
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: emailservice-deployment
+  namespace: microservices
+  labels:
+    project: ms-kubernetes
+spec:
+  selector:
+    matchLabels:
+      app: emailservice
+  replicas: 2 # tells deployment to run 2 pods matching the template
+  template:
+    metadata:
+      labels:
+        app: emailservice
+    spec:
+      containers:
+        - name: emailservice
+          image: gcr.io/google-samples/microservices-demo/emailservice:v0.8.0
+          ports:
+            - containerPort: 8080
+          env:
+            - name: PORT
+              value: "8080"
+          livenessProbe:
+            grpc:
+              port: 8080
+            periodSeconds: 5
+          readinessProbe:
+            grpc:
+              port: 8080
+            periodSeconds: 5
+          resources:
+            requests:
+              cpu: 100m
+              memory: 64Mi
+            limits:
+              cpu: 200m
+              memory: 128Mi
+
+---
+
+apiVersion: v1
+kind: Service
+metadata:
+  name: emailservice
+spec:
+  selector:
+    app: emailservice
+  ports:
+    - protocol: TCP
+      port: 5004
+      targetPort: 8080
+
+---
+
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: frontend-deployment
+  namespace: microservices
+  labels:
+    project: ms-kubernetes
+spec:
+  selector:
+    matchLabels:
+      app: frontend
+  replicas: 2 # tells deployment to run 2 pods matching the template
+  template:
+    metadata:
+      labels:
+        app: frontend
+    spec:
+      containers:
+        - name: frontend
+          image: gcr.io/google-samples/microservices-demo/frontend:v0.8.0
+          ports:
+            - containerPort: 8080
+          env:
+            - name: PORT
+              value: "8080"
+            - name: AD_SERVICE_ADDR
+              value: "adservice:5000"
+            - name: RECOMMENDATION_SERVICE_ADDR
+              value: "recommendationservice:5008"
+            - name: PRODUCT_CATALOG_SERVICE_ADDR
+              value: "productcatalogservice:5007"
+            - name: CART_SERVICE_ADDR
+              value: "cartservice:5001"
+            - name: SHIPPING_SERVICE_ADDR
+              value: "shippingservice:5009"
+            - name: CURRENCY_SERVICE_ADDR
+              value: "currencyservice:5003"
+            - name: CHECKOUT_SERVICE_ADDR
+              value: "checkoutservice:5002"
+          livenessProbe:
+            grpc:
+              port: 8080
+            periodSeconds: 5
+          readinessProbe:
+            grpc:
+              port: 8080
+            periodSeconds: 5
+          resources:
+            requests:
+              cpu: 100m
+              memory: 64Mi
+            limits:
+              cpu: 200m
+              memory: 128Mi
+
+---
+
+apiVersion: v1
+kind: Service
+metadata:
+  name: frontendservice
+spec:
+  selector:
+    app: frontend
+  ports:
+    - protocol: TCP
+      port: 80
+      targetPort: 8080
+  type: LoadBalancer
+
+---
+
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: paymentservice-deployment
+  namespace: microservices
+  labels:
+    project: ms-kubernetes
+spec:
+  selector:
+    matchLabels:
+      app: paymentservice
+  replicas: 2 # tells deployment to run 2 pods matching the template
+  template:
+    metadata:
+      labels:
+        app: paymentservice
+    spec:
+      containers:
+        - name: paymentservice
+          image: gcr.io/google-samples/microservices-demo/paymentservice:v0.8.0
+          ports:
+            - containerPort: 50051
+          env:
+            - name: PORT
+              value: "50051"
+            - name: DISABLE_PROFILER
+              value: "1"
+          livenessProbe:
+            grpc:
+              port: 50051
+            periodSeconds: 5
+          readinessProbe:
+            grpc:
+              port: 50051
+            periodSeconds: 5
+          resources:
+            requests:
+              cpu: 100m
+              memory: 64Mi
+            limits:
+              cpu: 200m
+              memory: 128Mi
+
+---
+
+apiVersion: v1
+kind: Service
+metadata:
+  name: paymentservice
+spec:
+  selector:
+    app: paymentservice
+  ports:
+    - protocol: TCP
+      port: 5006
+      targetPort: 50051
+
+---
+
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: productcatalogservice-deployment
+  namespace: microservices
+  labels:
+    project: ms-kubernetes
+spec:
+  selector:
+    matchLabels:
+      app: productcatalogservice
+  replicas: 2 # tells deployment to run 2 pods matching the template
+  template:
+    metadata:
+      labels:
+        app: productcatalogservice
+    spec:
+      containers:
+        - name: productcatalogservice
+          image: gcr.io/google-samples/microservices-demo/productcatalogservice:v0.8.0
+          ports:
+            - containerPort: 3550
+          env:
+            - name: PORT
+              value: "3550"
+          livenessProbe:
+            grpc:
+              port: 3550
+            periodSeconds: 5
+          readinessProbe:
+            grpc:
+              port: 3550
+            periodSeconds: 5
+          resources:
+            requests:
+              cpu: 100m
+              memory: 64Mi
+            limits:
+              cpu: 200m
+              memory: 128Mi
+
+---
+
+apiVersion: v1
+kind: Service
+metadata:
+  name: productcatalogservice
+spec:
+  selector:
+    app: productcatalogservice
+  ports:
+    - protocol: TCP
+      port: 5007
+      targetPort: 3550
+
+---
+
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: recommendationservice-deployment
+  namespace: microservices
+  labels:
+    project: ms-kubernetes
+spec:
+  selector:
+    matchLabels:
+      app: recommendationservice
+  replicas: 2 # tells deployment to run 2 pods matching the template
+  template:
+    metadata:
+      labels:
+        app: recommendationservice
+    spec:
+      containers:
+        - name: recommendationservice
+          image: gcr.io/google-samples/microservices-demo/recommendationservice:v0.8.0
+          ports:
+            - containerPort: 8080
+          env:
+            - name: PORT
+              value: "8080"
+            - name: PRODUCT_CATALOG_SERVICE_ADDR
+              value: "productcatalogservice:5007"
+          livenessProbe:
+            grpc:
+              port: 8080
+            periodSeconds: 5
+          readinessProbe:
+            grpc:
+              port: 8080
+            periodSeconds: 5
+          resources:
+            requests:
+              cpu: 100m
+              memory: 64Mi
+            limits:
+              cpu: 200m
+              memory: 128Mi
+
+---
+
+apiVersion: v1
+kind: Service
+metadata:
+  name: recommendationservice
+spec:
+  selector:
+    app: recommendationservice
+  ports:
+    - protocol: TCP
+      port: 5008
+      targetPort: 8080
+
+---
+
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: shippingservice-deployment
+  namespace: microservices
+  labels:
+    project: ms-kubernetes
+spec:
+  selector:
+    matchLabels:
+      app: shippingservice
+  replicas: 2 # tells deployment to run 2 pods matching the template
+  template:
+    metadata:
+      labels:
+        app: shippingservice
+    spec:
+      containers:
+        - name: shippingservice
+          image: gcr.io/google-samples/microservices-demo/shippingservice:v0.8.0
+          ports:
+            - containerPort: 50051
+          env:
+            - name: PORT
+              value: "50051"
+          livenessProbe:
+            grpc:
+              port: 50051
+            periodSeconds: 5
+          readinessProbe:
+            grpc:
+              port: 50051
+            periodSeconds: 5
+          resources:
+            requests:
+              cpu: 100m
+              memory: 64Mi
+            limits:
+              cpu: 200m
+              memory: 128Mi
+
+---
+
+apiVersion: v1
+kind: Service
+metadata:
+  name: shippingservice
+spec:
+  selector:
+    app: shippingservice
+  ports:
+    - protocol: TCP
+      port: 5009
+      targetPort: 50051
+
+---
+
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: rediscache-deployment
+  namespace: microservices
+  labels:
+    project: ms-kubernetes
+spec:
+  selector:
+    matchLabels:
+      app: rediscache
+  replicas: 2 # tells deployment to run 2 pods matching the template
+  template:
+    metadata:
+      labels:
+        app: rediscache
+    spec:
+      containers:
+        - name: rediscache
+          image: redis:alpine
+          ports:
+            - containerPort: 6379
+          env:
+            - name: PORT
+              value: "6379"
+          volumeMounts:
+            - name: redis-data
+              mountPath: /data
+          livenessProbe:
+            initialDelaySeconds: 5
+            tcpSocket:
+              port: 6379
+            periodSeconds: 5
+          readinessProbe:
+            initialDelaySeconds: 5
+            tcpSocket:
+              port: 6379
+            periodSeconds: 5
+          resources:
+            requests:
+              cpu: 70m
+              memory: 200Mi
+            limits:
+              cpu: 125m
+              memory: 300Mi
+      volumes:
+        - name: redis-data
+          emptyDir: {}
+
+---
+
+apiVersion: v1
+kind: Service
+metadata:
+  name: rediscacheservice
+  namespace: microservices
+spec:
+  selector:
+    app: rediscache
+  ports:
+    - protocol: TCP
+      port: 6379
+      targetPort: 6379
